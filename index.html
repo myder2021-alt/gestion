@@ -19,10 +19,31 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px}input,select{pad
 .btn{border:0;border-radius:6px;padding:8px 12px;background:#ddd;cursor:pointer;font:inherit}.btn.p{background:#c62828;color:#fff}.btn.d{background:#f6d6d3;color:#b3261e;padding:3px 8px}
 .red{color:#b3261e}.green{color:#1b7a3a}.sm{font-size:12px;color:#777}h3{margin:16px 0 8px}
 .lines{background:#fff;padding:10px;border-radius:6px;margin-bottom:14px}
-</style></head><body>
+#printout{display:none}
+@media print{
+@page{size:A4;margin:14mm}
+body{background:#fff}
+body>*:not(#printout){display:none!important}
+#printout{display:block!important;font-size:13px;color:#000}
+#printout h1{font-size:20px;margin:0}
+#printout .phead{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px}
+#printout .muted{color:#555;font-size:12px}
+#printout table{width:100%;border-collapse:collapse;margin:10px 0}
+#printout th,#printout td{border:1px solid #444;padding:6px 8px;text-align:start}
+#printout th{background:#eee}
+#printout .right{text-align:end}
+#printout .tot{font-size:15px;font-weight:bold}
+#printout .ticket{font-family:'Courier New',monospace;font-size:12px}
+#printout .ticket h1{font-size:15px;text-align:center;margin:0 0 4px}
+#printout .ticket .c{text-align:center}
+#printout .ticket table{margin:4px 0}
+#printout .ticket th,#printout .ticket td{border:0;padding:2px 0;font-size:12px;vertical-align:top}
+#printout .ticket hr{border:0;border-top:1px dashed #000;margin:6px 0}
+}
+</style><style id="tkcss"></style></head><body>
 <div id="lock"><h2 id="lt"></h2><input id="p1" type="password" inputmode="numeric" maxlength="8" autocomplete="off"><input id="p2" type="password" inputmode="numeric" maxlength="8" autocomplete="off" style="display:none"><button id="pb"></button><div id="err"></div><button id="forgot" style="background:none;text-decoration:underline;color:#bbb;font-size:13px"></button></div>
 <header><h1 id="shop"></h1><div><select id="lang" onchange="setLang(this.value)"><option value="fr">Français</option><option value="ar">العربية</option></select> <button onclick="lockNow()">🔒</button></div></header>
-<nav id="nav"></nav><main id="main"></main>
+<nav id="nav"></nav><main id="main"></main><div id="printout"></div>
 <script>
 const K='gestion-magasin-v1';let D;try{D=JSON.parse(localStorage.getItem(K))}catch(e){}
 D=D||{pin:'',lang:'fr',shop:'Mon Magasin',customers:[],products:[],docs:[],seq:{inv:0,quo:0}};
@@ -34,7 +55,7 @@ name:'Nom',phone:'Téléphone',add:'Ajouter',del:'Supprimer',cat:'Catégorie',bu
 type:'Type',quote:'Devis',invoice:'Facture',customer:'Client',date:'Date',total:'Total',status:'Statut',addline:'Ajouter la ligne',create:'Créer',toinv:'Transformer en facture',pay:'Paiement',amount:'Montant',addpay:'Enregistrer le paiement',
 remaining:'Reste',owed:'Total du crédit',debtors:'Clients à crédit',settled:'Payé ✓',pending:'À payer',open:'Ouvert',invoiced:'Facturé',
 exp:'Télécharger une sauvegarde',imp:'Restaurer une sauvegarde',impconf:'Remplacer toutes les données actuelles ?',baknote:"Les données sont enregistrées dans ce navigateur sur cet ordinateur seulement. Faites une sauvegarde régulièrement et gardez-la ailleurs (clé USB, Drive). Effacer les données du navigateur supprime tout.",
-setshop:'Nom du magasin',save:'Enregistrer',changepin:'Nouveau code PIN',nostock:'Stock insuffisant pour',empty:'Ajoutez au moins une ligne',pick:'Choisir',ttc:'Prix TTC. Pas de calcul de TVA.'},
+setshop:'Nom du magasin',save:'Enregistrer',changepin:'Nouveau code PIN',nostock:'Stock insuffisant pour',empty:'Ajoutez au moins une ligne',pick:'Choisir',ttc:'Prix TTC. Pas de calcul de TVA.',prn:'Imprimer',stmt:'Relevé de crédit',ticket:'Ticket',rcptw:'Largeur du ticket',thanks:'Merci de votre visite !'},
 ar:{shop:'اسم المحل',enterpin:'دخل الكود PIN',choose:'اختار الكود PIN ديالك (من 4 حتى 8 أرقام)',again:'عاود الكود',ok:'تأكيد',bad:'الكود غالط',mism:'الكودين ماشي بحال بحال',fmt:'من 4 حتى 8 أرقام',forgot:'نسيت الكود؟ مسح كلشي',confirmWipe:'تمسح كلشي نهائيا؟',
 tabs:{sum:'الملخص',cus:'الزبناء',stk:'المخزون',doc:'الفواتير والدوفي',cre:'الكريدي',bak:'نسخة احتياطية وإعدادات'},
 month:'مبيعات الشهر (TTC)',totinv:'مجموع الفواتير',paid:'المخلص',unpaid:'غير مخلص',stockv:'قيمة المخزون (ثمن الشراء)',openq:'دوفي مفتوحة',alerts:'تنبيهات المخزون',okstock:'والو. المخزون مزيان.',best:'أكثر المبيعات',none:'ما كاين حتى فاتورة دابا.',
@@ -42,7 +63,7 @@ name:'الاسم',phone:'الهاتف',add:'زيد',del:'مسح',cat:'الصنف
 type:'النوع',quote:'دوفي',invoice:'فاتورة',customer:'الزبون',date:'التاريخ',total:'المجموع',status:'الحالة',addline:'زيد السطر',create:'سجل',toinv:'حولها لفاتورة',pay:'خلاص',amount:'المبلغ',addpay:'سجل الخلاص',
 remaining:'الباقي',owed:'مجموع الكريدي',debtors:'زبناء خاصهم يخلصو',settled:'خالص ✓',pending:'خاصو يخلص',open:'مفتوح',invoiced:'تحولات لفاتورة',
 exp:'نزل نسخة احتياطية',imp:'رجع نسخة احتياطية',impconf:'تعوض كل المعطيات الحالية؟',baknote:'المعطيات كتتسجل فهاد المتصفح فهاد الكمبيوتر غير. دير نسخة احتياطية من وقت لآخر وخبيها في بلاصة أخرى (فلاشة، Drive). مسح بيانات المتصفح كيمسح كلشي.',
-setshop:'اسم المحل',save:'سجل',changepin:'كود PIN جديد',nostock:'المخزون ما كافيش ل',empty:'زيد سطر واحد على الأقل',pick:'اختار',ttc:'الأثمنة TTC. ما كاين حساب TVA.'}};
+setshop:'اسم المحل',save:'سجل',changepin:'كود PIN جديد',nostock:'المخزون ما كافيش ل',empty:'زيد سطر واحد على الأقل',pick:'اختار',ttc:'الأثمنة TTC. ما كاين حساب TVA.',prn:'اطبع',stmt:'كشف الكريدي',ticket:'تذكرة',rcptw:'عرض التذكرة',thanks:'شكرا على زيارتكم!'}};
 const t=()=>T[D.lang],$=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=n=>(Math.round(n*100)/100).toLocaleString('en-US')+' DH';
@@ -74,20 +95,22 @@ function render(){applyLang();if(!unlocked)return;const m=$('main'),L=t();let h=
   <h3>${L.alerts}</h3>${al.length?al.map(p=>`<div class="red">${esc(p.name)}: ${p.qty} (min ${p.min})</div>`).join(''):`<div>${L.okstock}</div>`}
   <h3>${L.best}</h3>${best.length?best.map(([n,q])=>`<div>${esc(n)}: ${q}</div>`).join(''):`<div>${L.none}</div>`}`}
  if(tab==='cus'){h+=`<form class="f" onsubmit="addC(event)"><label>${L.name}<input name="n" required></label><label>${L.phone}<input name="p"></label><button class="btn p">${L.add}</button></form>
+  <p style="text-align:end"><button class="btn" onclick="printList('cus')">🖨 ${L.prn}</button></p>
   <table><tr><th>${L.name}</th><th>${L.phone}</th><th>${L.remaining}</th><th></th></tr>${D.customers.map(c=>{const b=custBal(c.id);return`<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td class="${b>0?'red':'green'}">${fmt(b)}</td><td><button class="btn d" onclick="delC('${c.id}')">${L.del}</button></td></tr>`}).join('')}</table>`}
  if(tab==='stk'){h+=`<form class="f" onsubmit="addP(event)"><label>${L.product}<input name="n" required></label><label>${L.cat}<select name="c"><option value="cams">${L.cams}</option><option value="elec">${L.elec}</option><option value="other">${L.other}</option></select></label>
   <label>${L.buy}<input name="b" type="number" min="0" step="0.01" required></label><label>${L.sell}<input name="s" type="number" min="0" step="0.01" required></label><label>${L.qty}<input name="q" type="number" min="0" required></label><label>${L.min}<input name="m" type="number" min="0" value="1"></label><button class="btn p">${L.add}</button></form>
+  <p style="text-align:end"><button class="btn" onclick="printList('stk')">🖨 ${L.prn}</button></p>
   <table><tr><th>${L.product}</th><th>${L.cat}</th><th>${L.buy}</th><th>${L.sell}</th><th>${L.qty}</th><th></th></tr>${D.products.map(p=>`<tr><td>${esc(p.name)}</td><td>${catName(p.cat)}</td><td>${fmt(p.buy)}</td><td>${fmt(p.sell)}</td><td class="${p.qty<=p.min?'red':''}">${p.qty}</td><td><button class="btn d" onclick="delP('${p.id}')">${L.del}</button></td></tr>`).join('')}</table>`}
  if(tab==='doc'){const dl=draft.map((l,i)=>`<div>${esc(l.name)} × ${l.qty} = ${fmt(l.qty*l.price)} <button class="btn d" onclick="draft.splice(${i},1);render()">✕</button></div>`).join('');
   h+=`<form class="f" onsubmit="addLine(event)"><label>${L.product}<select name="p" required><option value="">${L.pick}</option>${D.products.map(p=>`<option value="${p.id}">${esc(p.name)} (${p.qty})</option>`).join('')}</select></label><label>${L.qty}<input name="q" type="number" min="1" value="1" required></label><label>${L.sell}<input name="pr" type="number" min="0" step="0.01" placeholder="auto"></label><button class="btn">${L.addline}</button></form>
   <div class="lines">${dl||'<span class="sm">—</span>'}<div><b>${L.total}: ${fmt(draft.reduce((s,l)=>s+l.qty*l.price,0))}</b></div><span class="sm">${L.ttc}</span></div>
   <form class="f" onsubmit="createDoc(event)"><label>${L.type}<select name="t"><option value="inv">${L.invoice}</option><option value="quo">${L.quote}</option></select></label><label>${L.customer}<select name="c" required><option value="">${L.pick}</option>${D.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label><label>${L.pay} (${L.amount})<input name="pay" type="number" min="0" step="0.01" placeholder="0"></label><button class="btn p">${L.create}</button></form>
-  <table><tr><th>N°</th><th>${L.type}</th><th>${L.customer}</th><th>${L.date}</th><th>${L.total}</th><th>${L.status}</th><th></th></tr>${[...D.docs].reverse().map(d=>`<tr><td>${d.no}</td><td>${d.type==='inv'?L.invoice:L.quote}</td><td>${esc(cname(d.cid))}</td><td>${d.date}</td><td>${fmt(docTotal(d))}</td><td>${d.type==='inv'?(docTotal(d)-docPaid(d)>0.001?`<span class="red">${L.remaining} ${fmt(docTotal(d)-docPaid(d))}</span>`:`<span class="green">${L.settled}</span>`):(d.done?L.invoiced:L.open)}</td><td>${d.type==='quo'&&!d.done?`<button class="btn" onclick="toInv('${d.id}')">${L.toinv}</button>`:''}<button class="btn d" onclick="delD('${d.id}')">${L.del}</button></td></tr>`).join('')}</table>`}
+  <table><tr><th>N°</th><th>${L.type}</th><th>${L.customer}</th><th>${L.date}</th><th>${L.total}</th><th>${L.status}</th><th></th></tr>${[...D.docs].reverse().map(d=>`<tr><td>${d.no}</td><td>${d.type==='inv'?L.invoice:L.quote}</td><td>${esc(cname(d.cid))}</td><td>${d.date}</td><td>${fmt(docTotal(d))}</td><td>${d.type==='inv'?(docTotal(d)-docPaid(d)>0.001?`<span class="red">${L.remaining} ${fmt(docTotal(d)-docPaid(d))}</span>`:`<span class="green">${L.settled}</span>`):(d.done?L.invoiced:L.open)}</td><td>${d.type==='quo'&&!d.done?`<button class="btn" onclick="toInv('${d.id}')">${L.toinv}</button>`:''}<button class="btn" onclick="printDoc('${d.id}')">${L.prn}</button> <button class="btn" onclick="printTicket('${d.id}')">${L.ticket}</button> <button class="btn d" onclick="delD('${d.id}')">${L.del}</button></td></tr>`).join('')}</table>`}
  if(tab==='cre'){const rows=D.customers.map(c=>({c,b:custBal(c.id)})).filter(r=>r.b>0.001).sort((a,b)=>b.b-a.b);
-  h+=`<div class="grid"><div class="card">${L.owed}<b class="red">${fmt(rows.reduce((s,r)=>s+r.b,0))}</b></div><div class="card">${L.debtors}<b>${rows.length}</b></div></div>`;
-  h+=rows.map(({c,b})=>`<h3>${esc(c.name)} <span class="red">${fmt(b)}</span> <span class="sm">${esc(c.phone)}</span></h3><table><tr><th>N°</th><th>${L.date}</th><th>${L.total}</th><th>${L.remaining}</th><th>${L.pay}</th></tr>`+inv.filter(d=>d.cid===c.id&&docTotal(d)-docPaid(d)>0.001).map(d=>`<tr><td>${d.no}</td><td>${d.date}</td><td>${fmt(docTotal(d))}</td><td class="red">${fmt(docTotal(d)-docPaid(d))}</td><td><form onsubmit="addPay(event,'${d.id}')" style="display:flex;gap:6px"><input name="a" type="number" min="0.01" step="0.01" required style="width:100px"><button class="btn p">${L.addpay}</button></form></td></tr>`).join('')+`</table>`).join('')||`<p>—</p>`}
+  h+=`<div class="grid"><div class="card">${L.owed}<b class="red">${fmt(rows.reduce((s,r)=>s+r.b,0))}</b></div><div class="card">${L.debtors}<b>${rows.length}</b></div></div><p style="text-align:end"><button class="btn" onclick="printList('cre')">🖨 ${L.prn}</button></p>`;
+  h+=rows.map(({c,b})=>`<h3>${esc(c.name)} <span class="red">${fmt(b)}</span> <span class="sm">${esc(c.phone)}</span> <button class="btn" onclick="printStmt('${c.id}')">${L.stmt}</button></h3><table><tr><th>N°</th><th>${L.date}</th><th>${L.total}</th><th>${L.remaining}</th><th>${L.pay}</th></tr>`+inv.filter(d=>d.cid===c.id&&docTotal(d)-docPaid(d)>0.001).map(d=>`<tr><td>${d.no}</td><td>${d.date}</td><td>${fmt(docTotal(d))}</td><td class="red">${fmt(docTotal(d)-docPaid(d))}</td><td><form onsubmit="addPay(event,'${d.id}')" style="display:flex;gap:6px"><input name="a" type="number" min="0.01" step="0.01" required style="width:100px"><button class="btn p">${L.addpay}</button></form></td></tr>`).join('')+`</table>`).join('')||`<p>—</p>`}
  if(tab==='bak'){h+=`<p>${L.baknote}</p><p><button class="btn p" onclick="expJ()">${L.exp}</button> <label class="btn" style="display:inline-block">${L.imp}<input type="file" accept=".json" hidden onchange="impJ(this)"></label></p>
-  <form class="f" onsubmit="setShop(event)"><label>${L.setshop}<input name="s" value="${esc(D.shop)}"></label><label>${L.changepin}<input name="p" type="password" inputmode="numeric" maxlength="8"></label><button class="btn p">${L.save}</button></form>`}
+  <form class="f" onsubmit="setShop(event)"><label>${L.setshop}<input name="s" value="${esc(D.shop)}"></label><label>${L.changepin}<input name="p" type="password" inputmode="numeric" maxlength="8"></label><label>${L.rcptw}<select name="w"><option value="80" ${(D.rcptW||80)===80?'selected':''}>80 mm</option><option value="58" ${D.rcptW===58?'selected':''}>58 mm</option></select></label><button class="btn p">${L.save}</button></form>`}
  m.innerHTML=h}
 function custBal(id){return D.docs.filter(d=>d.type==='inv'&&d.cid===id).reduce((s,d)=>s+docTotal(d)-docPaid(d),0)}
 function addC(e){e.preventDefault();const f=e.target;D.customers.push({id:uid(),name:f.n.value.trim(),phone:f.p.value.trim()});save()}
@@ -106,6 +129,25 @@ function delD(id){if(confirm(t().del+'?')){D.docs=D.docs.filter(d=>d.id!==id);sa
 function addPay(e,id){e.preventDefault();const d=D.docs.find(x=>x.id===id);d.pays.push({amt:Math.min(+e.target.a.value,docTotal(d)-docPaid(d)),date:today()});save()}
 function expJ(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='sauvegarde-'+today()+'.json';a.click()}
 function impJ(i){const f=i.files[0];if(!f)return;f.text().then(x=>{const d=JSON.parse(x);if(!d.customers||!d.docs)throw 0;if(confirm(t().impconf)){D=d;save()}}).catch(()=>alert('Fichier invalide'))}
-async function setShop(e){e.preventDefault();const f=e.target;D.shop=f.s.value.trim();if(f.p.value){if(!/^\d{4,8}$/.test(f.p.value)){alert(t().fmt);return}D.pin=await H(f.p.value)}save()}
+async function setShop(e){e.preventDefault();const f=e.target;D.shop=f.s.value.trim();D.rcptW=+f.w.value||80;if(f.p.value){if(!/^\d{4,8}$/.test(f.p.value)){alert(t().fmt);return}D.pin=await H(f.p.value)}save()}
+function pOut(title,inner){$('tkcss').textContent='';$('printout').innerHTML=`<div class="pdoc"><div class="phead"><div><h1>${esc(D.shop||t().shop)}</h1><div class="muted">${title}</div></div><div class="right muted">${today()}</div></div>${inner}</div>`;window.print()}
+function printDoc(id){const d=D.docs.find(x=>x.id===id);if(!d)return;const L=t(),c=D.customers.find(x=>x.id===d.cid)||{};
+ const rows=d.lines.map(l=>`<tr><td>${esc(l.name)}</td><td class="right">${l.qty}</td><td class="right">${fmt(l.price)}</td><td class="right">${fmt(l.qty*l.price)}</td></tr>`).join('');
+ let extra='';if(d.type==='inv'){const tot=docTotal(d),pd=docPaid(d);extra=`<p class="right">${L.paid}: ${fmt(pd)}<br><span class="tot">${L.remaining}: ${fmt(tot-pd)}</span></p>`}
+ pOut((d.type==='inv'?L.invoice:L.quote)+' '+d.no,`<div class="prow"><div><b>${L.customer}:</b> ${esc(c.name||'?')}<br><span class="muted">${esc(c.phone||'')}</span></div><div class="right">${L.date}: ${d.date}</div></div><table><tr><th>${L.product}</th><th class="right">${L.qty}</th><th class="right">${L.sell}</th><th class="right">${L.total}</th></tr>${rows}</table><p class="right tot">${L.total}: ${fmt(docTotal(d))}</p>${extra}<p class="muted">${L.ttc}</p>`)}
+function printStmt(cid){const L=t(),c=D.customers.find(x=>x.id===cid);if(!c)return;
+ const rows=D.docs.filter(d=>d.type==='inv'&&d.cid===cid).map(d=>`<tr><td>${d.no}</td><td>${d.date}</td><td class="right">${fmt(docTotal(d))}</td><td class="right">${fmt(docPaid(d))}</td><td class="right">${fmt(docTotal(d)-docPaid(d))}</td></tr>`).join('');
+ pOut(L.stmt+': '+c.name,`<div class="prow"><div><b>${esc(c.name)}</b> <span class="muted">${esc(c.phone||'')}</span></div><div class="right">${L.date}: ${today()}</div></div><table><tr><th>N°</th><th>${L.date}</th><th class="right">${L.total}</th><th class="right">${L.paid}</th><th class="right">${L.remaining}</th></tr>${rows}</table><p class="right tot">${L.owed}: ${fmt(custBal(cid))}</p>`)}
+function printList(kind){const L=t();let title='',body='';
+ if(kind==='cus'){title=L.tabs.cus;body=`<table><tr><th>${L.name}</th><th>${L.phone}</th><th class="right">${L.remaining}</th></tr>${D.customers.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td class="right">${fmt(custBal(c.id))}</td></tr>`).join('')}</table>`}
+ if(kind==='stk'){title=L.tabs.stk;body=`<table><tr><th>${L.product}</th><th>${L.cat}</th><th class="right">${L.buy}</th><th class="right">${L.sell}</th><th class="right">${L.qty}</th></tr>${D.products.map(p=>`<tr><td>${esc(p.name)}</td><td>${catName(p.cat)}</td><td class="right">${fmt(p.buy)}</td><td class="right">${fmt(p.sell)}</td><td class="right">${p.qty}</td></tr>`).join('')}</table>`}
+ if(kind==='cre'){title=L.tabs.cre;const rows=D.customers.map(c=>({c,b:custBal(c.id)})).filter(r=>r.b>0.001).sort((a,b)=>b.b-a.b);body=`<table><tr><th>${L.name}</th><th>${L.phone}</th><th class="right">${L.remaining}</th></tr>${rows.map(({c,b})=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td class="right">${fmt(b)}</td></tr>`).join('')}</table><p class="right tot">${L.owed}: ${fmt(rows.reduce((s,r)=>s+r.b,0))}</p>`}
+ if(body)pOut(title,body)}
+function printTicket(id){const d=D.docs.find(x=>x.id===id);if(!d)return;const L=t(),c=D.customers.find(x=>x.id===d.cid)||{};
+ $('tkcss').textContent='@page{size:'+(D.rcptW||80)+'mm auto;margin:3mm}';
+ const rows=d.lines.map(l=>`<tr><td>${esc(l.name)}<br><span class="muted">${l.qty} × ${fmt(l.price)}</span></td><td class="right">${fmt(l.qty*l.price)}</td></tr>`).join('');
+ const pay=d.type==='inv'?`<tr><td>${L.paid}</td><td class="right">${fmt(docPaid(d))}</td></tr><tr><td><b>${L.remaining}</b></td><td class="right"><b>${fmt(docTotal(d)-docPaid(d))}</b></td></tr>`:'';
+ $('printout').innerHTML=`<div class="ticket"><h1>${esc(D.shop||t().shop)}</h1><div class="c muted">${d.no} · ${d.date}${c.name?'<br>'+esc(c.name):''}</div><hr><table>${rows}</table><hr><table><tr><td><b>${L.total}</b></td><td class="right"><b>${fmt(docTotal(d))}</b></td></tr>${pay}</table><hr><div class="c">${L.thanks}</div></div>`;
+ window.print()}
 applyLang();
 </script></body></html>
