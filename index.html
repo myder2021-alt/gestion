@@ -72,13 +72,86 @@ month:'Ventes du mois (TTC)',totinv:'Total des factures',paid:'Payé',unpaid:'Im
 name:'Nom',phone:'Téléphone',add:'Ajouter',del:'Supprimer',cat:'Catégorie',buy:"Prix d'achat",sell:'Prix de vente',qty:'Quantité',min:'Minimum',product:'Produit',cams:'Caméras',elec:'Électronique',other:'Autre',
 type:'Type',quote:'Devis',invoice:'Facture',customer:'Client',date:'Date',total:'Total',status:'Statut',addline:'Ajouter la ligne',create:'Créer',toinv:'Transformer en facture',pay:'Paiement',amount:'Montant',addpay:'Enregistrer le paiement',
 remaining:'Reste',owed:'Total du crédit',debtors:'Clients à crédit',settled:'Payé ✓',pending:'À payer',open:'Ouvert',invoiced:'Facturé',
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gestion du magasin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:#f3f1ee;color:#222}
+#lock{position:fixed;top:0;right:0;bottom:0;left:0;background:#2f2a2a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9}
+#lock>*{margin:6px 0}
+#lock input{width:240px;padding:12px;border-radius:8px;border:2px solid #fff;background:#fff;color:#222;text-align:center;font-size:20px;letter-spacing:6px}
+#lock button{background:#e8857a;color:#fff;border:0;border-radius:8px;padding:10px 28px;font-size:16px;cursor:pointer}
+#err{color:#ffb4ab;min-height:20px}
+header{background:#1f1f24;color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0}header select,header button{padding:6px 10px;border-radius:6px;border:0;font:inherit}
+nav{display:flex;padding:10px 18px;background:#fff;border-bottom:3px solid #c62828;flex-wrap:wrap}
+nav button{border:0;background:#eee;padding:9px 16px;border-radius:6px;cursor:pointer;font:inherit;margin:0 6px 6px 0}nav button.on{background:#c62828;color:#fff}
+main{max-width:1050px;margin:0 auto;padding:16px}.grid{display:flex;flex-wrap:wrap;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));grid-gap:12px;gap:12px;margin-bottom:16px}
+.grid>.card{flex:1 1 180px}
+.card{background:#fff;border-top:3px solid #c62828;padding:12px;border-radius:6px}.card b{display:block;font-size:22px;margin-top:4px}
+table{width:100%;border-collapse:collapse;background:#fff;margin-bottom:14px}th,td{padding:8px 10px;border-bottom:1px solid #eee;text-align:left;text-align:start}th{background:#ece9e4}tr.sel td{background:#fdecea}
+form.f{background:#fff;padding:12px;border-radius:6px;margin-bottom:14px;display:flex;flex-wrap:wrap;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));grid-gap:10px;gap:10px;align-items:end}
+form.f>label{flex:1 1 150px;min-width:140px}
+label{display:flex;flex-direction:column;font-size:13px}label>input,label>select{margin-top:4px}
+input,select{padding:8px;border:1px solid #bbb;border-radius:6px;font:inherit;background:#fff;color:#222;-webkit-appearance:none;appearance:none}
+select{background:#fff url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='10'%20height='6'%3E%3Cpath%20d='M0%200l5%206%205-6'%20fill='%23555'/%3E%3C/svg%3E") no-repeat right 10px center;padding-right:28px}
+[dir=rtl] select{background-position:left 10px center;padding-left:28px;padding-right:8px}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+button{-webkit-appearance:none;appearance:none;font:inherit}
+.btn{border:0;border-radius:6px;padding:8px 12px;background:#ddd;cursor:pointer;font:inherit}.btn.p{background:#c62828;color:#fff}.btn.d{background:#f6d6d3;color:#b3261e;padding:3px 8px}
+.red{color:#b3261e}.green{color:#1b7a3a}.sm{font-size:12px;color:#777}h3{margin:16px 0 8px}
+.lines{background:#fff;padding:10px;border-radius:6px;margin-bottom:14px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.btn.dark{background:#1f1f24;color:#fff}
+.stats{display:flex;gap:40px;flex-wrap:wrap;margin:6px 0 12px}.stats b{display:block;font-size:18px}
+.sec{font-size:17px;margin:18px 0 8px}
+.paper{background:#fff;max-width:740px;margin:16px auto;padding:26px 30px;box-shadow:0 2px 10px rgba(0,0,0,.15);border-radius:4px;color:#000}
+.paper .ph{text-align:center;margin-bottom:6px}.paper .ph h2{margin:0;font-size:22px}.paper .ph .sm{display:block}
+.paper .pt{text-align:center;font-weight:bold;font-size:16px;margin:8px 0 2px}
+.paper hr{border:0;border-top:1px dashed #333;margin:10px 0}
+.paper table{margin:10px 0}.paper th,.paper td{border-bottom:1px solid #ccc;padding:6px 8px}
+.paper .right{text-align:right;text-align:end}
+#printout{display:none}
+@media print{
+@page{size:A4;margin:14mm}
+body{background:#fff}
+body>*:not(#printout){display:none!important}
+#printout{display:block!important;font-size:13px;color:#000}
+#printout h1{font-size:20px;margin:0}
+#printout .phead{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px}
+#printout .muted{color:#555;font-size:12px}
+#printout table{width:100%;border-collapse:collapse;margin:10px 0}
+#printout th,#printout td{border:1px solid #444;padding:6px 8px;text-align:left;text-align:start}
+#printout th{background:#eee}
+#printout .right{text-align:right;text-align:end}
+#printout .tot{font-size:15px;font-weight:bold}
+#printout .ticket{font-family:'Courier New',monospace;font-size:12px}
+#printout .ticket h1{font-size:15px;text-align:center;margin:0 0 4px}
+#printout .ticket .c{text-align:center}
+#printout .ticket table{margin:4px 0}
+#printout .ticket th,#printout .ticket td{border:0;padding:2px 0;font-size:12px;vertical-align:top}
+#printout .ticket hr{border:0;border-top:1px dashed #000;margin:6px 0}
+}
+</style><style id="tkcss"></style></head><body>
+<div id="lock"><h2 id="lt"></h2><input id="p1" type="password" inputmode="numeric" maxlength="8" autocomplete="off"><input id="p2" type="password" inputmode="numeric" maxlength="8" autocomplete="off" style="display:none"><button id="pb"></button><div id="err"></div><button id="forgot" style="background:none;text-decoration:underline;color:#bbb;font-size:13px"></button></div>
+<header><h1 id="shop"></h1><div><select id="lang" onchange="setLang(this.value)"><option value="fr">Français</option><option value="ar">العربية</option></select> <button onclick="lockNow()">🔒</button></div></header>
+<nav id="nav"></nav><main id="main"></main><div id="printout"></div>
+<script>
+const K='gestion-magasin-v1';let D;try{D=JSON.parse(localStorage.getItem(K))}catch(e){}
+D=D||{pin:'',lang:'fr',shop:'Mon Magasin',customers:[],products:[],docs:[],seq:{inv:0,quo:0}};
+const T={
+fr:{shop:'Nom du magasin',enterpin:'Entrez le code PIN',choose:'Choisissez votre code PIN (4 à 8 chiffres)',again:'Répétez le code',ok:'Valider',bad:'Code incorrect',mism:'Les codes ne correspondent pas',fmt:'4 à 8 chiffres',forgot:'Code oublié ? Effacer toutes les données',confirmWipe:'Tout effacer définitivement ?',
+tabs:{sum:'Résumé',cus:'Clients',stk:'Stock',doc:'Devis et factures',cre:'Crédit',bak:'Sauvegarde et réglages'},
+month:'Ventes du mois (TTC)',totinv:'Total des factures',paid:'Payé',unpaid:'Impayé',stockv:"Valeur du stock (prix d'achat)",openq:'Devis ouverts',alerts:'Alertes de stock',okstock:'Rien. Le stock est bon.',best:'Meilleures ventes',none:'Aucune facture pour le moment.',
+name:'Nom',phone:'Téléphone',add:'Ajouter',del:'Supprimer',cat:'Catégorie',buy:"Prix d'achat",sell:'Prix de vente',qty:'Quantité',min:'Minimum',product:'Produit',cams:'Caméras',elec:'Électronique',other:'Autre',
+type:'Type',quote:'Devis',invoice:'Facture',bon:'Bon',customer:'Client',date:'Date',total:'Total',status:'Statut',addline:'Ajouter la ligne',create:'Créer',toinv:'Transformer en facture',pay:'Paiement',amount:'Montant',addpay:'Enregistrer le paiement',allsel:'Tout sélectionner',printsel:'Imprimer la sélection',markpaid:'Marquer payée',unpay:'Annuler le paiement',partial:'Paiement partiel',unpaid2:'Impayée',merge:'Fusionner en un bon',merge2:'Sélectionnez au moins 2 documents',mergecli:'Sélectionnez des documents du même client',mergeconf:'Fusionner la sélection en un seul bon ? Les originaux seront archivés (masqués) et les paiements reportés sur le nouveau bon.',
+remaining:'Reste',owed:'Total du crédit',debtors:'Clients à crédit',settled:'Payé ✓',pending:'À payer',open:'Ouvert',invoiced:'Facturé',
 exp:'Télécharger une sauvegarde',imp:'Restaurer une sauvegarde',impconf:'Remplacer toutes les données actuelles ?',baknote:"Les données sont enregistrées dans ce navigateur sur cet ordinateur seulement. Faites une sauvegarde régulièrement et gardez-la ailleurs (clé USB, Drive). Effacer les données du navigateur supprime tout.",
 setshop:'Nom du magasin',save:'Enregistrer',changepin:'Nouveau code PIN',nostock:'Stock insuffisant pour',empty:'Ajoutez au moins une ligne',pick:'Choisir',ttc:'Prix TTC. Pas de calcul de TVA.',prn:'Imprimer',stmt:'Relevé de crédit',ticket:'Ticket',rcptw:'Largeur du ticket',thanks:'Merci de votre visite !',view:'Voir',back:'Retour',printpdf:'Imprimer / Enregistrer PDF',pays:'Paiements',payamt:'Montant du paiement',design:'Désignation',uprice:'Prix unitaire',impr:'Imprimante',prnnote:"Le choix est enregistré automatiquement. Choisissez la même imprimante dans la fenêtre d'impression.",pra4:'Imprimante A4',pr80:'Epson, ticket 80 mm',pr58:'Epson, ticket 58 mm',tel:'Tél',shopphone:'Téléphone du magasin (facultatif)',edit:'Modifier',cancel:'Annuler',paidgt:'Les paiements déjà enregistrés dépassent le nouveau total',stmtfull:'Relevé client',from:'Du',to:'Au',noops:'Aucune opération sur cette période'},
 ar:{shop:'اسم المحل',enterpin:'دخل الكود PIN',choose:'اختار الكود PIN ديالك (من 4 حتى 8 أرقام)',again:'عاود الكود',ok:'تأكيد',bad:'الكود غالط',mism:'الكودين ماشي بحال بحال',fmt:'من 4 حتى 8 أرقام',forgot:'نسيت الكود؟ مسح كلشي',confirmWipe:'تمسح كلشي نهائيا؟',
 tabs:{sum:'الملخص',cus:'الزبناء',stk:'المخزون',doc:'الفواتير والدوفي',cre:'الكريدي',bak:'نسخة احتياطية وإعدادات'},
 month:'مبيعات الشهر (TTC)',totinv:'مجموع الفواتير',paid:'المخلص',unpaid:'غير مخلص',stockv:'قيمة المخزون (ثمن الشراء)',openq:'دوفي مفتوحة',alerts:'تنبيهات المخزون',okstock:'والو. المخزون مزيان.',best:'أكثر المبيعات',none:'ما كاين حتى فاتورة دابا.',
 name:'الاسم',phone:'الهاتف',add:'زيد',del:'مسح',cat:'الصنف',buy:'ثمن الشراء',sell:'ثمن البيع',qty:'الكمية',min:'الحد الأدنى',product:'السلعة',cams:'الكامرات',elec:'الأجهزة الإلكترونية',other:'أخرى',
-type:'النوع',quote:'دوفي',invoice:'فاتورة',customer:'الزبون',date:'التاريخ',total:'المجموع',status:'الحالة',addline:'زيد السطر',create:'سجل',toinv:'حولها لفاتورة',pay:'خلاص',amount:'المبلغ',addpay:'سجل الخلاص',
+type:'النوع',quote:'دوفي',invoice:'فاتورة',bon:'بون',customer:'الزبون',date:'التاريخ',total:'المجموع',status:'الحالة',addline:'زيد السطر',create:'سجل',toinv:'حولها لفاتورة',pay:'خلاص',amount:'المبلغ',addpay:'سجل الخلاص',allsel:'ختار الكل',printsel:'اطبع المختار',markpaid:'سجلها خالصة',unpay:'إلغاء التخلاص',partial:'تخلص جزئي',unpaid2:'مازال ما خلصات',merge:'جمعهم فبون واحد',merge2:'ختار على الأقل جوج وثائق',mergecli:'ختار وثائق ديال نفس الزبون',mergeconf:'تجمع المختار فبون واحد؟ الأصليات غادي يتخباو (مترميوش) والتخلاصات غادي تنتقل للبون الجديد.',
 remaining:'الباقي',owed:'مجموع الكريدي',debtors:'زبناء خاصهم يخلصو',settled:'خالص ✓',pending:'خاصو يخلص',open:'مفتوح',invoiced:'تحولات لفاتورة',
 exp:'نزل نسخة احتياطية',imp:'رجع نسخة احتياطية',impconf:'تعوض كل المعطيات الحالية؟',baknote:'المعطيات كتتسجل فهاد المتصفح فهاد الكمبيوتر غير. دير نسخة احتياطية من وقت لآخر وخبيها في بلاصة أخرى (فلاشة، Drive). مسح بيانات المتصفح كيمسح كلشي.',
 setshop:'اسم المحل',save:'سجل',changepin:'كود PIN جديد',nostock:'المخزون ما كافيش ل',empty:'زيد سطر واحد على الأقل',pick:'اختار',ttc:'الأثمنة TTC. ما كاين حساب TVA.',prn:'اطبع',stmt:'كشف الكريدي',ticket:'تذكرة',rcptw:'عرض التذكرة',thanks:'شكرا على زيارتكم!',view:'شوف',back:'رجوع',printpdf:'اطبع / سجل PDF',pays:'التخلاصات',payamt:'المبلغ المخلص',design:'السلعة',uprice:'ثمن الوحدة',impr:'الطابعة',prnnote:'الاختيار كيتسجل تلقائيا. اختار نفس الطابعة فالنافذة ديال الطباعة.',pra4:'طابعة A4',pr80:'Epson، تذكرة 80 mm',pr58:'Epson، تذكرة 58 mm',tel:'الهاتف',shopphone:'هاتف المحل (اختياري)',edit:'عدل',cancel:'إلغاء',paidgt:'التخلاصات المسجلة فاقت المجموع الجديد',stmtfull:'كشف الزبون',from:'من',to:'إلى',noops:'ما كاين حتى عملية فهاد المدة'}};
@@ -88,7 +161,7 @@ const fmt=n=>(Math.round(n*100)/100).toLocaleString('en-US')+' DH';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const today=()=>new Date().toISOString().slice(0,10);
 const save=()=>{localStorage.setItem(K,JSON.stringify(D));render()};
-let tab='sum',unlocked=false,draft=[],msg='',viewDoc=null,editing=null,editDraft=[],stmtCid=null,stmtFrom='',stmtTo='',stmtBack=null;
+let tab='sum',unlocked=false,draft=[],msg='',viewDoc=null,editing=null,editDraft=[],stmtCid=null,stmtFrom='',stmtTo='',stmtBack=null,sel=new Set();
 async function H(p){const d=new TextEncoder().encode('gm:'+p);if(crypto.subtle){const h=await crypto.subtle.digest('SHA-256',d);return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}let x=5381;for(const b of d)x=((x<<5)+x+b)|0;return'w'+x}
 function setLang(l){D.lang=l;save();applyLang()}
 function applyLang(){document.documentElement.lang=D.lang;document.documentElement.dir=D.lang==='ar'?'rtl':'ltr';$('lang').value=D.lang;$('shop').textContent=D.shop||t().shop;
@@ -102,10 +175,12 @@ $('pb').onclick=unlock;$('p1').onkeydown=$('p2').onkeydown=e=>{if(e.key==='Enter
 $('forgot').onclick=()=>{if(confirm(t().confirmWipe)&&confirm(t().confirmWipe)){localStorage.removeItem(K);location.reload()}};
 function lockNow(){unlocked=false;$('lock').style.display='flex';applyLang()}
 const docTotal=d=>d.lines.reduce((s,l)=>s+l.qty*l.price,0),docPaid=d=>(d.pays||[]).reduce((s,p)=>s+p.amt,0);
+const isBill=t=>t==='inv'||t==='bon';
+const typeName=(d,L)=>d.type==='inv'?L.invoice:d.type==='quo'?L.quote:L.bon;
 const cname=id=>(D.customers.find(c=>c.id===id)||{name:'?'}).name;
 const catName=c=>({cams:t().cams,elec:t().elec,other:t().other})[c]||c;
 function render(){applyLang();if(!unlocked)return;const m=$('main'),L=t();let h=msg?`<p class="green">${esc(msg)}</p>`:'';
- const inv=D.docs.filter(d=>d.type==='inv');
+ const inv=D.docs.filter(d=>!d.merged&&isBill(d.type));
  if(tab==='sum'){const mo=today().slice(0,7),sm=inv.filter(d=>d.date.startsWith(mo)).reduce((s,d)=>s+docTotal(d),0),tot=inv.reduce((s,d)=>s+docTotal(d),0),pd=inv.reduce((s,d)=>s+docPaid(d),0);
   const sv=D.products.reduce((s,p)=>s+p.buy*p.qty,0),oq=D.docs.filter(d=>d.type==='quo'&&!d.done).length,al=D.products.filter(p=>p.qty<=p.min);
   const sold={};inv.forEach(d=>d.lines.forEach(l=>sold[l.name]=(sold[l.name]||0)+l.qty));const best=Object.entries(sold).sort((a,b)=>b[1]-a[1]).slice(0,5);
@@ -122,8 +197,9 @@ function render(){applyLang();if(!unlocked)return;const m=$('main'),L=t();let h=
  if(tab==='doc'){const dl=draft.map((l,i)=>`<div>${esc(l.name)} × ${l.qty} = ${fmt(l.qty*l.price)} <button class="btn d" onclick="draft.splice(${i},1);render()">✕</button></div>`).join('');
   h+=`<form class="f" onsubmit="addLine(event)"><label>${L.product}<select name="p" required><option value="">${L.pick}</option>${D.products.map(p=>`<option value="${p.id}">${esc(p.name)} (${p.qty})</option>`).join('')}</select></label><label>${L.qty}<input name="q" type="number" min="1" value="1" required></label><label>${L.sell}<input name="pr" type="number" min="0" step="0.01" placeholder="auto"></label><button class="btn">${L.addline}</button></form>
   <div class="lines">${dl||'<span class="sm">—</span>'}<div><b>${L.total}: ${fmt(draft.reduce((s,l)=>s+l.qty*l.price,0))}</b></div><span class="sm">${L.ttc}</span></div>
-  <form class="f" onsubmit="createDoc(event)"><label>${L.type}<select name="t"><option value="inv">${L.invoice}</option><option value="quo">${L.quote}</option></select></label><label>${L.customer}<select name="c" required><option value="">${L.pick}</option>${D.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label><label>${L.pay} (${L.amount})<input name="pay" type="number" min="0" step="0.01" placeholder="0"></label><button class="btn p">${L.create}</button></form>
-  <table><tr><th>N°</th><th>${L.type}</th><th>${L.customer}</th><th>${L.date}</th><th>${L.total}</th><th>${L.status}</th><th></th></tr>${[...D.docs].reverse().map(d=>`<tr><td>${d.no}</td><td>${d.type==='inv'?L.invoice:L.quote}</td><td>${esc(cname(d.cid))}</td><td>${d.date}</td><td>${fmt(docTotal(d))}</td><td>${d.type==='inv'?(docTotal(d)-docPaid(d)>0.001?`<span class="red">${L.remaining} ${fmt(docTotal(d)-docPaid(d))}</span>`:`<span class="green">${L.settled}</span>`):(d.done?L.invoiced:L.open)}</td><td><button class="btn" onclick="openDoc('${d.id}')">${L.view}</button> ${d.type==='quo'&&!d.done?`<button class="btn" onclick="toInv('${d.id}')">${L.toinv}</button>`:''}<button class="btn" onclick="printDoc('${d.id}')">${L.prn}</button> <button class="btn" onclick="printTicket('${d.id}')">${L.ticket}</button> <button class="btn d" onclick="delD('${d.id}')">${L.del}</button></td></tr>`).join('')}</table>`}
+  <form class="f" onsubmit="createDoc(event)"><label>${L.type}<select name="t"><option value="inv">${L.invoice}</option><option value="bon">${L.bon}</option><option value="quo">${L.quote}</option></select></label><label>${L.customer}<select name="c" required><option value="">${L.pick}</option>${D.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label><label>${L.pay} (${L.amount})<input name="pay" type="number" min="0" step="0.01" placeholder="0"></label><button class="btn p">${L.create}</button></form>
+  <p><button class="btn" onclick="toggleAllSel()">${L.allsel}</button>${sel.size?` <button class="btn p" onclick="printSel()">${L.printsel} (${sel.size})</button> <button class="btn dark" onclick="printSelTicket()">${L.ticket} Epson (${sel.size})</button>`:''}${sel.size>=2?` <button class="btn" onclick="mergeSel()">${L.merge}</button>`:''}</p>
+  <table><tr><th></th><th>N°</th><th>${L.type}</th><th>${L.customer}</th><th>${L.date}</th><th>${L.total}</th><th>${L.status}</th><th></th></tr>${[...D.docs].filter(d=>!d.merged).reverse().map(d=>{const r2=docTotal(d)-docPaid(d);return`<tr class="${sel.has(d.id)?'sel':''}"><td><input type="checkbox" ${sel.has(d.id)?'checked':''} onchange="toggleSel('${d.id}')"></td><td>${d.no}</td><td>${typeName(d,L)}</td><td>${esc(cname(d.cid))}</td><td>${d.date}</td><td>${fmt(docTotal(d))}</td><td>${d.type==='quo'?(d.done?L.invoiced:L.open):(r2<=0.001?`<span class="green">${L.settled}</span>`:docPaid(d)>0.001?`<span class="red">${L.partial}<br>${L.remaining} ${fmt(r2)}</span>`:`<span class="red">${L.unpaid2}</span>`)}</td><td><button class="btn" onclick="openDoc('${d.id}')">${L.view}</button> <button class="btn" onclick="editFromList('${d.id}')">${L.edit}</button> ${d.type==='quo'&&!d.done?`<button class="btn" onclick="toInv('${d.id}')">${L.toinv}</button> `:''}<button class="btn" onclick="printDoc('${d.id}')">${L.prn}</button> <button class="btn" onclick="printTicket('${d.id}')">${L.ticket}</button> ${isBill(d.type)?(r2>0.001?`<button class="btn" onclick="markPaid('${d.id}')">${L.markpaid}</button> `:`<button class="btn" onclick="unPay('${d.id}')">${L.unpay}</button> `):''}<button class="btn d" onclick="delD('${d.id}')">${L.del}</button></td></tr>`}).join('')}</table>`}
  if(tab==='docv'){const d=D.docs.find(x=>x.id===viewDoc);if(!d){tab='doc';viewDoc=null;render();return}
   const c=D.customers.find(x=>x.id===d.cid)||{},tot=docTotal(d),pd=docPaid(d),rest=tot-pd;
   if(editing===d.id){const erows=editDraft.map((l,i)=>`<tr><td><input value="${esc(l.name)}" onchange="editDraft[${i}].name=this.value"></td><td><input type="number" min="0" step="any" value="${l.qty}" style="width:70px" onchange="editDraft[${i}].qty=+this.value"></td><td><input type="number" min="0" step="0.01" value="${l.price}" style="width:90px" onchange="editDraft[${i}].price=+this.value"></td><td class="right">${fmt(l.qty*l.price)}</td><td><button type="button" class="btn d" onclick="editDraft.splice(${i},1);render()">✕</button></td></tr>`).join('');
@@ -133,11 +209,11 @@ function render(){applyLang();if(!unlocked)return;const m=$('main'),L=t();let h=
   <p class="right"><b>${L.total}: ${fmt(editDraft.reduce((s,l)=>s+l.qty*l.price,0))}</b></p>`}
   else{
   h+=`<h3 class="sec">🖨 ${L.impr}</h3><select onchange="setPrinter(this.value)" style="min-width:260px"><option value="a4" ${(D.printer||'a4')==='a4'?'selected':''}>${L.pra4}</option><option value="t80" ${D.printer==='t80'?'selected':''}>${L.pr80}</option><option value="t58" ${D.printer==='t58'?'selected':''}>${L.pr58}</option></select><p class="sm">${L.prnnote}</p>`;
-  if(d.type==='inv')h+=`<h3 class="sec">💰 ${L.pays}</h3><div class="stats"><div>${L.total}<b>${fmt(tot)}</b></div><div>${L.paid}<b class="green">${fmt(pd)}</b></div><div>${L.remaining}<b class="red">${fmt(rest)}</b></div></div>
+  if(isBill(d.type))h+=`<h3 class="sec">💰 ${L.pays}</h3><div class="stats"><div>${L.total}<b>${fmt(tot)}</b></div><div>${L.paid}<b class="green">${fmt(pd)}</b></div><div>${L.remaining}<b class="red">${fmt(rest)}</b></div></div>
   <form class="f" onsubmit="addPayD(event,'${d.id}')"><label>${L.payamt}<input name="a" type="number" min="0.01" step="0.01" required></label><label>${L.date}<input name="dt" type="date" value="${today()}"></label><button class="btn p">+ ${L.addpay}</button></form>
   ${(d.pays||[]).length?`<table><tr><th>${L.date}</th><th>${L.amount}</th></tr>${d.pays.map(p=>`<tr><td>${p.date}</td><td>${fmt(p.amt)}</td></tr>`).join('')}</table>`:''}`;
   h+=`<div class="toolbar"><button class="btn p" onclick="printDoc('${d.id}')">${L.printpdf}</button><button class="btn dark" onclick="printTicket('${d.id}')">${L.ticket} Epson</button><button class="btn" onclick="openEdit('${d.id}')">${L.edit}</button><button class="btn" onclick="openStmt('${d.cid}')">${L.stmtfull}</button><button class="btn" onclick="backDocs()">${L.back}</button></div>`;
-  h+=`<div class="paper"><div class="ph"><h2>${esc(D.shop||t().shop)}</h2>${D.phone?`<span class="sm">${L.tel} : ${esc(D.phone)}</span>`:''}</div><div class="pt">${d.type==='inv'?L.invoice:L.quote} ${d.no}</div><div class="ph sm">${L.date} : ${d.date}</div><hr><div><b>${L.customer} :</b> ${esc(c.name||'?')}</div><table><tr><th>${L.design}</th><th class="right">${L.qty}</th><th class="right">${L.uprice}</th><th class="right">${L.total}</th></tr>${d.lines.map(l=>`<tr><td>${esc(l.name)}</td><td class="right">${l.qty}</td><td class="right">${fmt(l.price)}</td><td class="right">${fmt(l.qty*l.price)}</td></tr>`).join('')}</table><p class="right"><b>${L.total}: ${fmt(tot)}</b>${d.type==='inv'?`<br>${L.paid}: ${fmt(pd)}<br><b style="color:#b3261e">${L.remaining}: ${fmt(rest)}</b>`:''}</p></div>`}}
+  h+=`<div class="paper"><div class="ph"><h2>${esc(D.shop||t().shop)}</h2>${D.phone?`<span class="sm">${L.tel} : ${esc(D.phone)}</span>`:''}</div><div class="pt">${typeName(d,L)} ${d.no}</div><div class="ph sm">${L.date} : ${d.date}</div><hr><div><b>${L.customer} :</b> ${esc(c.name||'?')}</div><table><tr><th>${L.design}</th><th class="right">${L.qty}</th><th class="right">${L.uprice}</th><th class="right">${L.total}</th></tr>${d.lines.map(l=>`<tr><td>${esc(l.name)}</td><td class="right">${l.qty}</td><td class="right">${fmt(l.price)}</td><td class="right">${fmt(l.qty*l.price)}</td></tr>`).join('')}</table><p class="right"><b>${L.total}: ${fmt(tot)}</b>${isBill(d.type)?`<br>${L.paid}: ${fmt(pd)}<br><b style="color:#b3261e">${L.remaining}: ${fmt(rest)}</b>`:''}</p></div>`}}
  if(tab==='stmt'){const c=D.customers.find(x=>x.id===stmtCid);if(!c){tab='cus';render();return}
   const sd=stmtData(stmtCid,stmtFrom,stmtTo);
   h+=`<h3 class="sec">${L.stmtfull} — ${esc(c.name)}</h3>
@@ -150,23 +226,23 @@ function render(){applyLang();if(!unlocked)return;const m=$('main'),L=t();let h=
  if(tab==='bak'){h+=`<p>${L.baknote}</p><p><button class="btn p" onclick="expJ()">${L.exp}</button> <label class="btn" style="display:inline-block">${L.imp}<input type="file" accept=".json" hidden onchange="impJ(this)"></label></p>
   <form class="f" onsubmit="setShop(event)"><label>${L.setshop}<input name="s" value="${esc(D.shop)}"></label><label>${L.shopphone}<input name="t" value="${esc(D.phone||'')}"></label><label>${L.changepin}<input name="p" type="password" inputmode="numeric" maxlength="8"></label><label>${L.rcptw}<select name="w"><option value="80" ${(D.rcptW||80)===80?'selected':''}>80 mm</option><option value="58" ${D.rcptW===58?'selected':''}>58 mm</option></select></label><button class="btn p">${L.save}</button></form>`}
  m.innerHTML=h}
-function custBal(id){return D.docs.filter(d=>d.type==='inv'&&d.cid===id).reduce((s,d)=>s+docTotal(d)-docPaid(d),0)}
+function custBal(id){return D.docs.filter(d=>!d.merged&&isBill(d.type)&&d.cid===id).reduce((s,d)=>s+docTotal(d)-docPaid(d),0)}
 function addC(e){e.preventDefault();const f=e.target;D.customers.push({id:uid(),name:f.n.value.trim(),phone:f.p.value.trim()});save()}
 function delC(id){if(confirm(t().del+'?')){D.customers=D.customers.filter(c=>c.id!==id);save()}}
 function addP(e){e.preventDefault();const f=e.target;D.products.push({id:uid(),name:f.n.value.trim(),cat:f.c.value,buy:+f.b.value,sell:+f.s.value,qty:+f.q.value,min:+f.m.value||0});save()}
 function delP(id){if(confirm(t().del+'?')){D.products=D.products.filter(p=>p.id!==id);save()}}
 function addLine(e){e.preventDefault();const f=e.target,p=D.products.find(x=>x.id===f.p.value);if(!p)return;draft.push({pid:p.id,name:p.name,qty:+f.q.value,price:f.pr.value?+f.pr.value:p.sell});render()}
 function createDoc(e){e.preventDefault();const f=e.target;if(!draft.length){msg=t().empty;render();return}
- const type=f.t.value;if(type==='inv'){for(const l of draft){const p=D.products.find(x=>x.id===l.pid);const need=draft.filter(x=>x.pid===l.pid).reduce((s,x)=>s+x.qty,0);if(p&&need>p.qty){msg=t().nostock+' '+p.name;render();return}}
+ const type=f.t.value;if(isBill(type)){for(const l of draft){const p=D.products.find(x=>x.id===l.pid);const need=draft.filter(x=>x.pid===l.pid).reduce((s,x)=>s+x.qty,0);if(p&&need>p.qty){msg=t().nostock+' '+p.name;render();return}}
   draft.forEach(l=>{const p=D.products.find(x=>x.id===l.pid);if(p)p.qty-=l.qty})}
- D.seq[type]++;const d={id:uid(),type,no:(type==='inv'?'F-':'D-')+String(D.seq[type]).padStart(4,'0'),cid:f.c.value,date:today(),lines:draft.map(l=>({...l})),pays:[]};
- const pay=parseFloat(f.pay.value);if(type==='inv'&&pay>0)d.pays.push({amt:Math.min(pay,docTotal(d)),date:today()});D.docs.push(d);draft=[];msg=d.no;save()}
+ D.seq[type]=(D.seq[type]||0)+1;const d={id:uid(),type,no:(type==='inv'?'F-':type==='bon'?'B-':'D-')+String(D.seq[type]).padStart(4,'0'),cid:f.c.value,date:today(),lines:draft.map(l=>({...l})),pays:[]};
+ const pay=parseFloat(f.pay.value);if(isBill(type)&&pay>0)d.pays.push({amt:Math.min(pay,docTotal(d)),date:today()});D.docs.push(d);draft=[];msg=d.no;save()}
 function toInv(id){const q=D.docs.find(d=>d.id===id);for(const l of q.lines){const p=D.products.find(x=>x.id===l.pid);if(p&&l.qty>p.qty){msg=t().nostock+' '+p.name;render();return}}
  q.lines.forEach(l=>{const p=D.products.find(x=>x.id===l.pid);if(p)p.qty-=l.qty});D.seq.inv++;D.docs.push({id:uid(),type:'inv',no:'F-'+String(D.seq.inv).padStart(4,'0'),cid:q.cid,date:today(),lines:q.lines.map(l=>({...l})),pays:[]});q.done=true;save()}
 function delD(id){if(confirm(t().del+'?')){D.docs=D.docs.filter(d=>d.id!==id);save()}}
 function addPay(e,id){e.preventDefault();const d=D.docs.find(x=>x.id===id);d.pays.push({amt:Math.min(+e.target.a.value,docTotal(d)-docPaid(d)),date:today()});save()}
 function addCustPay(e,cid){e.preventDefault();let amt=+e.target.a.value;const bal=custBal(cid);if(!(amt>0))return;const applied=Math.min(amt,bal);let left=applied;
- for(const d of D.docs){if(left<=0)break;if(d.type!=='inv'||d.cid!==cid)continue;const r=docTotal(d)-docPaid(d);if(r<=0.001)continue;const p=Math.min(r,left);d.pays.push({amt:p,date:today()});left-=p}
+ for(const d of D.docs){if(left<=0)break;if(d.merged||!isBill(d.type)||d.cid!==cid)continue;const r=docTotal(d)-docPaid(d);if(r<=0.001)continue;const p=Math.min(r,left);d.pays.push({amt:p,date:today()});left-=p}
  msg=t().addpay+': '+fmt(applied);save()}
 function expJ(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='sauvegarde-'+today()+'.json';a.click()}
 function impJ(i){const f=i.files[0];if(!f)return;f.text().then(x=>{const d=JSON.parse(x);if(!d.customers||!d.docs)throw 0;if(confirm(t().impconf)){D=d;save()}}).catch(()=>alert('Fichier invalide'))}
@@ -174,14 +250,14 @@ async function setShop(e){e.preventDefault();const f=e.target;D.shop=f.s.value.t
 function pOut(title,inner){$('tkcss').textContent='';$('printout').innerHTML=`<div class="pdoc"><div class="phead"><div><h1>${esc(D.shop||t().shop)}</h1>${D.phone?`<div class="muted">${t().tel} : ${esc(D.phone)}</div>`:''}<div class="muted">${title}</div></div><div class="right muted">${today()}</div></div>${inner}</div>`;window.print()}
 function printDoc(id){const d=D.docs.find(x=>x.id===id);if(!d)return;const L=t(),c=D.customers.find(x=>x.id===d.cid)||{};
  const rows=d.lines.map(l=>`<tr><td>${esc(l.name)}</td><td class="right">${l.qty}</td><td class="right">${fmt(l.price)}</td><td class="right">${fmt(l.qty*l.price)}</td></tr>`).join('');
- let extra='';if(d.type==='inv'){const tot=docTotal(d),pd=docPaid(d);extra=`<p class="right">${L.paid}: ${fmt(pd)}<br><span class="tot">${L.remaining}: ${fmt(tot-pd)}</span></p>`}
- pOut((d.type==='inv'?L.invoice:L.quote)+' '+d.no,`<div class="prow"><div><b>${L.customer}:</b> ${esc(c.name||'?')}<br><span class="muted">${esc(c.phone||'')}</span></div><div class="right">${L.date}: ${d.date}</div></div><table><tr><th>${L.product}</th><th class="right">${L.qty}</th><th class="right">${L.sell}</th><th class="right">${L.total}</th></tr>${rows}</table><p class="right tot">${L.total}: ${fmt(docTotal(d))}</p>${extra}<p class="muted">${L.ttc}</p>`)}
-function stmtData(cid,from,to){const docs=D.docs.filter(d=>d.cid===cid&&(!from||d.date>=from)&&(!to||d.date<=to)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
- const pays=[];docs.forEach(d=>{if(d.type==='inv')(d.pays||[]).forEach(p=>pays.push({date:p.date,no:d.no,amt:p.amt}))});pays.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
- const tInv=docs.filter(d=>d.type==='inv').reduce((s,d)=>s+docTotal(d),0),tPay=pays.reduce((s,p)=>s+p.amt,0);
+ let extra='';if(isBill(d.type)){const tot=docTotal(d),pd=docPaid(d);extra=`<p class="right">${L.paid}: ${fmt(pd)}<br><span class="tot">${L.remaining}: ${fmt(tot-pd)}</span></p>`}
+ pOut(typeName(d,L)+' '+d.no,`<div class="prow"><div><b>${L.customer}:</b> ${esc(c.name||'?')}<br><span class="muted">${esc(c.phone||'')}</span></div><div class="right">${L.date}: ${d.date}</div></div><table><tr><th>${L.product}</th><th class="right">${L.qty}</th><th class="right">${L.sell}</th><th class="right">${L.total}</th></tr>${rows}</table><p class="right tot">${L.total}: ${fmt(docTotal(d))}</p>${extra}<p class="muted">${L.ttc}</p>`)}
+function stmtData(cid,from,to){const docs=D.docs.filter(d=>!d.merged&&d.cid===cid&&(!from||d.date>=from)&&(!to||d.date<=to)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+ const pays=[];docs.forEach(d=>{if(isBill(d.type))(d.pays||[]).forEach(p=>pays.push({date:p.date,no:d.no,amt:p.amt}))});pays.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+ const tInv=docs.filter(d=>isBill(d.type)).reduce((s,d)=>s+docTotal(d),0),tPay=pays.reduce((s,p)=>s+p.amt,0);
  return{docs,pays,tInv,tPay}}
 function stmtInner(sd,c,head){const L=t();
- const drows=sd.docs.map(d=>`<tr><td>${d.date}</td><td>${d.no}</td><td>${d.type==='inv'?L.invoice:L.quote}</td><td class="right">${fmt(docTotal(d))}</td><td class="right">${d.type==='inv'?fmt(docPaid(d)):''}</td><td class="right">${d.type==='inv'?fmt(docTotal(d)-docPaid(d)):''}</td></tr>`).join('');
+ const drows=sd.docs.map(d=>`<tr><td>${d.date}</td><td>${d.no}</td><td>${typeName(d,L)}</td><td class="right">${fmt(docTotal(d))}</td><td class="right">${isBill(d.type)?fmt(docPaid(d)):''}</td><td class="right">${isBill(d.type)?fmt(docTotal(d)-docPaid(d)):''}</td></tr>`).join('');
  const prows=sd.pays.map(p=>`<tr><td>${p.date}</td><td>${L.pay} — ${p.no}</td><td class="right">${fmt(p.amt)}</td></tr>`).join('');
  return `${head?`<div class="ph"><h2>${esc(D.shop||t().shop)}</h2>${D.phone?`<span class="sm">${L.tel} : ${esc(D.phone)}</span>`:''}</div><div class="pt">${L.stmtfull}</div>`:''}<div class="ph sm">${L.customer} : ${esc(c.name)}${c.phone?' · '+esc(c.phone):''}</div><hr>
  <table><tr><th>${L.date}</th><th>N°</th><th>${L.type}</th><th class="right">${L.total}</th><th class="right">${L.paid}</th><th class="right">${L.remaining}</th></tr>${drows||`<tr><td colspan="6">${L.noops}</td></tr>`}</table>
@@ -193,7 +269,7 @@ function printStmtFull(){const c=D.customers.find(x=>x.id===stmtCid);if(!c)retur
  pOut(L.stmtfull+': '+c.name,stmtInner(stmtData(stmtCid,stmtFrom,stmtTo),c,false))}
 function printStmtTicket(){const c=D.customers.find(x=>x.id===stmtCid);if(!c)return;const L=t(),sd=stmtData(stmtCid,stmtFrom,stmtTo);
  $('tkcss').textContent='@page{size:'+(D.rcptW||80)+'mm auto;margin:3mm}';
- const rows=sd.docs.map(d=>`<tr><td>${d.no} <span class="muted">${d.date}</span><br><span class="muted">${d.type==='inv'?L.invoice:L.quote}</span></td><td class="right">${fmt(docTotal(d))}${d.type==='inv'?`<br><span class="muted">${L.remaining} ${fmt(docTotal(d)-docPaid(d))}</span>`:''}</td></tr>`).join('');
+ const rows=sd.docs.map(d=>`<tr><td>${d.no} <span class="muted">${d.date}</span><br><span class="muted">${typeName(d,L)}</span></td><td class="right">${fmt(docTotal(d))}${isBill(d.type)?`<br><span class="muted">${L.remaining} ${fmt(docTotal(d)-docPaid(d))}</span>`:''}</td></tr>`).join('');
  const prows=sd.pays.map(p=>`<tr><td>${p.date} <span class="muted">${p.no}</span></td><td class="right">-${fmt(p.amt)}</td></tr>`).join('');
  $('printout').innerHTML=`<div class="ticket"><h1>${esc(D.shop||t().shop)}</h1>${D.phone?`<div class="c muted">${esc(D.phone)}</div>`:''}<div class="c muted">${L.stmtfull} · ${esc(c.name)}</div><hr><table>${rows}</table>${sd.pays.length?`<hr><table>${prows}</table>`:''}<hr><table><tr><td><b>${L.total}</b></td><td class="right"><b>${fmt(sd.tInv)}</b></td></tr><tr><td>${L.paid}</td><td class="right">${fmt(sd.tPay)}</td></tr><tr><td><b>${L.remaining}</b></td><td class="right"><b>${fmt(sd.tInv-sd.tPay)}</b></td></tr></table><hr><div class="c">${L.thanks}</div></div>`;
  window.print()}
@@ -205,8 +281,39 @@ function printList(kind){const L=t();let title='',body='';
 function printTicket(id){const d=D.docs.find(x=>x.id===id);if(!d)return;const L=t(),c=D.customers.find(x=>x.id===d.cid)||{};
  $('tkcss').textContent='@page{size:'+(D.rcptW||80)+'mm auto;margin:3mm}';
  const rows=d.lines.map(l=>`<tr><td>${esc(l.name)}<br><span class="muted">${l.qty} × ${fmt(l.price)}</span></td><td class="right">${fmt(l.qty*l.price)}</td></tr>`).join('');
- const pay=d.type==='inv'?`<tr><td>${L.paid}</td><td class="right">${fmt(docPaid(d))}</td></tr><tr><td><b>${L.remaining}</b></td><td class="right"><b>${fmt(docTotal(d)-docPaid(d))}</b></td></tr>`:'';
+ const pay=isBill(d.type)?`<tr><td>${L.paid}</td><td class="right">${fmt(docPaid(d))}</td></tr><tr><td><b>${L.remaining}</b></td><td class="right"><b>${fmt(docTotal(d)-docPaid(d))}</b></td></tr>`:'';
  $('printout').innerHTML=`<div class="ticket"><h1>${esc(D.shop||t().shop)}</h1>${D.phone?`<div class="c muted">${esc(D.phone)}</div>`:''}<div class="c muted">${d.no} · ${d.date}${c.name?'<br>'+esc(c.name):''}</div><hr><table>${rows}</table><hr><table><tr><td><b>${L.total}</b></td><td class="right"><b>${fmt(docTotal(d))}</b></td></tr>${pay}</table><hr><div class="c">${L.thanks}</div></div>`;
+ window.print()}
+function toggleSel(id){if(sel.has(id))sel.delete(id);else sel.add(id);render()}
+function toggleAllSel(){const docs=D.docs.filter(d=>!d.merged);if(sel.size>=docs.length)sel=new Set();else sel=new Set(docs.map(d=>d.id));render()}
+function mergeSel(){const docs=D.docs.filter(d=>sel.has(d.id)&&!d.merged);const L=t();
+ if(docs.length<2){msg=L.merge2;render();return}
+ const cid=docs[0].cid;if(docs.some(d=>d.cid!==cid)){msg=L.mergecli;render();return}
+ const quoLines=docs.filter(d=>d.type==='quo').flatMap(d=>d.lines);
+ for(const l of quoLines){const p=D.products.find(x=>x.id===l.pid);const need=quoLines.filter(x=>x.pid===l.pid).reduce((s,x)=>s+x.qty,0);if(p&&need>p.qty){msg=t().nostock+' '+p.name;render();return}}
+ if(!confirm(L.mergeconf))return;
+ quoLines.forEach(l=>{const p=D.products.find(x=>x.id===l.pid);if(p)p.qty-=l.qty});
+ D.seq.bon=(D.seq.bon||0)+1;
+ const d={id:uid(),type:'bon',no:'B-'+String(D.seq.bon).padStart(4,'0'),cid,date:today(),lines:docs.flatMap(x=>x.lines.map(l=>({...l}))),pays:docs.flatMap(x=>(x.pays||[]).map(p=>({...p}))),mergedFrom:docs.map(x=>x.id)};
+ docs.forEach(x=>{x.merged=true});D.docs.push(d);sel=new Set([d.id]);msg=d.no;save()}
+function markPaid(id){const d=D.docs.find(x=>x.id===id);const r=docTotal(d)-docPaid(d);if(r>0.001){d.pays.push({amt:r,date:today()});save()}}
+function unPay(id){if(confirm(t().unpay+' ?')){const d=D.docs.find(x=>x.id===id);d.pays=[];save()}}
+function editFromList(id){viewDoc=id;tab='docv';msg='';openEdit(id)}
+function printSel(){const L=t(),docs=D.docs.filter(d=>sel.has(d.id)&&!d.merged).sort((a,b)=>a.date<b.date?-1:1);if(!docs.length)return;
+ const parts=docs.map(d=>{const c=D.customers.find(x=>x.id===d.cid)||{};
+  const rows=d.lines.map(l=>`<tr><td>${esc(l.name)}</td><td class="right">${l.qty}</td><td class="right">${fmt(l.price)}</td><td class="right">${fmt(l.qty*l.price)}</td></tr>`).join('');
+  const pay=isBill(d.type)?`<p class="right">${L.paid}: ${fmt(docPaid(d))} — ${L.remaining}: ${fmt(docTotal(d)-docPaid(d))}</p>`:'';
+  return `<h3>${typeName(d,L)} ${d.no} — ${d.date} — ${esc(c.name||'?')}</h3><table><tr><th>${L.design}</th><th class="right">${L.qty}</th><th class="right">${L.uprice}</th><th class="right">${L.total}</th></tr>${rows}</table><p class="right">${L.total}: ${fmt(docTotal(d))}</p>${pay}`}).join('<hr>');
+ const bills=docs.filter(d=>isBill(d.type)),tot=bills.reduce((s,d)=>s+docTotal(d),0),pd=bills.reduce((s,d)=>s+docPaid(d),0);
+ pOut(L.printsel,`${parts}<p class="right tot">${L.total}: ${fmt(docs.reduce((s,d)=>s+docTotal(d),0))}${bills.length?`<br>${L.paid}: ${fmt(pd)} — ${L.remaining}: ${fmt(tot-pd)}`:''}</p>`)}
+function printSelTicket(){const L=t(),docs=D.docs.filter(d=>sel.has(d.id)&&!d.merged).sort((a,b)=>a.date<b.date?-1:1);if(!docs.length)return;
+ $('tkcss').textContent='@page{size:'+(D.rcptW||80)+'mm auto;margin:3mm}';
+ const parts=docs.map(d=>{const c=D.customers.find(x=>x.id===d.cid)||{};
+  const rows=d.lines.map(l=>`<tr><td>${esc(l.name)}<br><span class="muted">${l.qty} × ${fmt(l.price)}</span></td><td class="right">${fmt(l.qty*l.price)}</td></tr>`).join('');
+  const pay=isBill(d.type)?`<tr><td>${L.paid}</td><td class="right">${fmt(docPaid(d))}</td></tr><tr><td><b>${L.remaining}</b></td><td class="right"><b>${fmt(docTotal(d)-docPaid(d))}</b></td></tr>`:'';
+  return `<div><b>${typeName(d,L)} ${d.no}</b> <span class="muted">${d.date}${c.name?' · '+esc(c.name):''}</span></div><table>${rows}<tr><td><b>${L.total}</b></td><td class="right"><b>${fmt(docTotal(d))}</b></td></tr>${pay}</table>`}).join('<hr>');
+ const bills=docs.filter(d=>isBill(d.type)),tot=bills.reduce((s,d)=>s+docTotal(d),0),pd=bills.reduce((s,d)=>s+docPaid(d),0);
+ $('printout').innerHTML=`<div class="ticket"><h1>${esc(D.shop||t().shop)}</h1>${D.phone?`<div class="c muted">${esc(D.phone)}</div>`:''}<div class="c muted">${L.printsel}</div><hr>${parts}<hr><table><tr><td><b>${L.total}</b></td><td class="right"><b>${fmt(docs.reduce((s,d)=>s+docTotal(d),0))}</b></td></tr>${bills.length?`<tr><td>${L.paid}</td><td class="right">${fmt(pd)}</td></tr><tr><td><b>${L.remaining}</b></td><td class="right"><b>${fmt(tot-pd)}</b></td></tr>`:''}</table><hr><div class="c">${L.thanks}</div></div>`;
  window.print()}
 function openDoc(id){viewDoc=id;tab='docv';msg='';editing=null;editDraft=[];render()}
 function backDocs(){viewDoc=null;tab='doc';editing=null;editDraft=[];render()}
@@ -218,8 +325,8 @@ function addELine(e){e.preventDefault();const f=e.target,p=D.products.find(x=>x.
 function saveDocEdit(e,id){e.preventDefault();const f=e.target,d=D.docs.find(x=>x.id===id);
  const lines=editDraft.map(l=>({...l})).filter(l=>l.qty>0);if(!lines.length){msg=t().empty;render();return}
  const newTot=lines.reduce((s,l)=>s+l.qty*l.price,0);
- if(d.type==='inv'&&docPaid(d)>newTot+0.001){msg=t().paidgt;render();return}
- if(d.type==='inv'){for(const l of lines){const p=D.products.find(x=>x.id===l.pid);if(!p)continue;const oldQ=d.lines.filter(x=>x.pid===l.pid).reduce((s,x)=>s+x.qty,0);const newQ=lines.filter(x=>x.pid===l.pid).reduce((s,x)=>s+x.qty,0);if(newQ>p.qty+oldQ){msg=t().nostock+' '+p.name;render();return}}
+ if(isBill(d.type)&&docPaid(d)>newTot+0.001){msg=t().paidgt;render();return}
+ if(isBill(d.type)){for(const l of lines){const p=D.products.find(x=>x.id===l.pid);if(!p)continue;const oldQ=d.lines.filter(x=>x.pid===l.pid).reduce((s,x)=>s+x.qty,0);const newQ=lines.filter(x=>x.pid===l.pid).reduce((s,x)=>s+x.qty,0);if(newQ>p.qty+oldQ){msg=t().nostock+' '+p.name;render();return}}
   const ids=new Set([...d.lines.map(l=>l.pid),...lines.map(l=>l.pid)].filter(Boolean));
   ids.forEach(pid=>{const p=D.products.find(x=>x.id===pid);if(!p)return;const oldQ=d.lines.filter(x=>x.pid===pid).reduce((s,x)=>s+x.qty,0);const newQ=lines.filter(x=>x.pid===pid).reduce((s,x)=>s+x.qty,0);p.qty+=oldQ-newQ})}
  d.cid=f.c.value;d.date=f.dt.value||d.date;d.lines=lines;editing=null;editDraft=[];msg=t().save+': '+d.no;save()}
